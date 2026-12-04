@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### Enhancements
+
+-   `useFocusOnMount`: Add optional `dependencies` parameter to re-apply focus when dependencies change.
+
 ## 9.3.0 (2026-12-02)
 
 ### Deprecations

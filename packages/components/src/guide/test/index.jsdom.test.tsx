@@ -258,4 +258,81 @@ describe( 'Guide', () => {
 			expect( screen.queryByText( 'Page 3' ) ).not.toBeInTheDocument();
 		} );
 	} );
+
+	describe( 'focus management', () => {
+		it( 'places focus on the dialog container on mount', () => {
+			render(
+				<Guide
+					{ ...defaultProps }
+					pages={ [ { content: <p>Page 1</p> } ] }
+				/>
+			);
+
+			expect( screen.getByRole( 'dialog' ) ).toHaveFocus();
+		} );
+
+		it( 'returns focus to the dialog container when navigating between pages', async () => {
+			const user = userEvent.setup();
+
+			render(
+				<Guide
+					{ ...defaultProps }
+					pages={ [
+						{ content: <p>Page 1</p> },
+						{ content: <p>Page 2</p> },
+						{ content: <p>Page 3</p> },
+					] }
+				/>
+			);
+
+			const dialog = screen.getByRole( 'dialog' );
+			expect( dialog ).toHaveFocus();
+
+			// Next remains mounted on page 2 of 3, testing refocus when activeElement stays inside the dialog.
+			await user.click( screen.getByRole( 'button', { name: 'Next' } ) );
+			expect( screen.getByText( 'Page 2' ) ).toBeVisible();
+			expect( dialog ).toHaveFocus();
+
+			await user.click(
+				screen.getByRole( 'button', { name: 'Previous' } )
+			);
+			expect( screen.getByText( 'Page 1' ) ).toBeVisible();
+			expect( dialog ).toHaveFocus();
+
+			await user.click(
+				screen.getByRole( 'button', { name: 'Page 2 of 3' } )
+			);
+			expect( screen.getByText( 'Page 2' ) ).toBeVisible();
+			expect( dialog ).toHaveFocus();
+
+			await user.keyboard( '[ArrowRight]' );
+			expect( screen.getByText( 'Page 3' ) ).toBeVisible();
+			expect( dialog ).toHaveFocus();
+		} );
+
+		it( 'does not steal focus on unrelated re-renders when the page has not changed', () => {
+			const pages = [
+				{ content: <p>Page 1</p> },
+				{ content: <p>Page 2</p> },
+			];
+
+			const { rerender } = render(
+				<Guide { ...defaultProps } pages={ pages } />
+			);
+
+			const closeButton = screen.getByRole( 'button', { name: 'Close' } );
+			closeButton.focus();
+			expect( closeButton ).toHaveFocus();
+
+			rerender(
+				<Guide
+					{ ...defaultProps }
+					nextButtonText="Continue"
+					pages={ pages }
+				/>
+			);
+
+			expect( closeButton ).toHaveFocus();
+		} );
+	} );
 } );

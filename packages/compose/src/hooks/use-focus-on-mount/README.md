@@ -1,14 +1,28 @@
 # `useFocusOnMount`
 
-Hook used to focus the first tabbable element on mount.
+Hook used to focus the element or its first tabbable/input element on mount, and optionally re-apply focus when dependencies change.
 
-## Return Object Properties
+## Parameters
 
-### `ref`
+### `focusOnMount`
 
--   Type: `Object|Function`
+-   Type: `boolean | 'firstElement' | 'firstInputElement'`
+-   Default: `'firstElement'`
 
-A React ref that must be passed to the DOM element where the behavior should be attached.
+Behavioral mode. `'firstElement'` focuses the first tabbable element within; `'firstInputElement'` focuses the first value control within; `true` focuses the element itself; `false` does nothing.
+
+### `dependencies`
+
+-   Type: `DependencyList`
+-   Default: `[]`
+
+Optional dependency list. When any value in `dependencies` changes while the element remains mounted, focus is re-applied even if focus is already within the element.
+
+## Return Value
+
+-   Type: `RefCallback< HTMLElement | null >`
+
+A React ref callback that must be passed to the DOM element where the behavior should be attached.
 
 ## Usage
 

@@ -343,7 +343,7 @@ _Returns_
 
 ### useFocusOnMount
 
-Determines focus behavior when the element mounts.
+Determines focus behavior when the element mounts and optionally when dependencies change.
 
 _Usage_
 
@@ -364,6 +364,7 @@ const WithFocusOnMount = () => {
 _Parameters_
 
 - _focusOnMount_ `useFocusOnMount.Mode`: Behavioral mode. Defaults to `"firstElement"` which focuses the first tabbable element within; `"firstInputElement"` focuses the first value control within; `true` focuses the element itself; `false` does nothing.
+- _dependencies_ `DependencyList`: Optional dependency list. When any value changes while mounted, focus is re-applied even if focus is already within the element.
 
 _Returns_
 

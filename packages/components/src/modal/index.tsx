@@ -32,8 +32,12 @@ import { ModalContext, type Dismissers } from './context';
 // Used to track body class names applied while modals are open.
 const bodyOpenClasses = new Map< string, number >();
 
+type InternalModalProps = ModalProps & {
+	focusOnMountDependencies?: React.DependencyList;
+};
+
 function UnforwardedModal(
-	props: ModalProps,
+	props: InternalModalProps,
 	forwardedRef: React.ForwardedRef< HTMLDivElement >
 ) {
 	const {
@@ -41,6 +45,7 @@ function UnforwardedModal(
 		role = 'dialog',
 		title = null,
 		focusOnMount = true,
+		focusOnMountDependencies,
 		shouldCloseOnEsc = true,
 		shouldCloseOnClickOutside = true,
 		isDismissible = true,
@@ -78,7 +83,8 @@ function UnforwardedModal(
 
 	const shouldFocusContent = focusOnMount === 'firstContentElement';
 	const focusOnMountRef = useFocusOnMount(
-		shouldFocusContent ? false : focusOnMount
+		shouldFocusContent ? false : focusOnMount,
+		focusOnMountDependencies
 	);
 	const constrainedTabbingRef = useConstrainedTabbing();
 	const focusReturnRef = useFocusReturn();
@@ -411,7 +417,12 @@ function UnforwardedModal(
  * };
  * ```
  */
-export const Modal = forwardRef( UnforwardedModal );
+export const InternalModal = forwardRef( UnforwardedModal );
+InternalModal.displayName = 'Modal';
+
+export const Modal = forwardRef< HTMLDivElement, ModalProps >(
+	UnforwardedModal
+);
 Modal.displayName = 'Modal';
 
 export default Modal;

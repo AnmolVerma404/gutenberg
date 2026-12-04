@@ -1,14 +1,20 @@
+import type { DependencyList } from 'react';
 import { focus } from '@wordpress/dom';
 import { useEffect, useRef } from '@wordpress/element';
 import useRefEffect from '../use-ref-effect';
 
+const EMPTY_DEPS: DependencyList = [];
+
 /**
- * Determines focus behavior when the element mounts.
+ * Determines focus behavior when the element mounts and optionally when
+ * dependencies change.
  *
  * @param focusOnMount Behavioral mode. Defaults to `"firstElement"` which focuses the
  *                     first tabbable element within; `"firstInputElement"` focuses the
  *                     first value control within; `true` focuses the element itself;
  *                     `false` does nothing.
+ * @param dependencies Optional dependency list. When any value changes while mounted,
+ *                     focus is re-applied even if focus is already within the element.
  * @return Ref callback.
  *
  * @example
@@ -27,9 +33,12 @@ import useRefEffect from '../use-ref-effect';
  * ```
  */
 export function useFocusOnMount(
-	focusOnMount: useFocusOnMount.Mode = 'firstElement'
+	focusOnMount: useFocusOnMount.Mode = 'firstElement',
+	dependencies: DependencyList = EMPTY_DEPS
 ) {
 	const focusOnMountRef = useRef( focusOnMount );
+	const lastNodeRef = useRef< HTMLElement | null >( null );
+	const prevDepsRef = useRef< DependencyList >( dependencies );
 
 	/**
 	 * Sets focus on a DOM element.
@@ -49,18 +58,39 @@ export function useFocusOnMount(
 		focusOnMountRef.current = focusOnMount;
 	}, [ focusOnMount ] );
 
-	return useRefEffect< HTMLElement >( ( node ) => {
-		if ( focusOnMountRef.current === false ) {
-			return;
-		}
+	useEffect( () => {
+		return () => {
+			lastNodeRef.current = null;
+		};
+	}, [] );
 
-		if ( node.contains( node.ownerDocument?.activeElement ?? null ) ) {
+	return useRefEffect< HTMLElement >( ( node ) => {
+		const isSameNode = lastNodeRef.current === node;
+		const hasDepsChanged =
+			prevDepsRef.current.length !== dependencies.length ||
+			dependencies.some(
+				( dep, index ) =>
+					! Object.is( dep, prevDepsRef.current[ index ] )
+			);
+		const shouldRefocus = isSameNode && hasDepsChanged;
+
+		lastNodeRef.current = node;
+		prevDepsRef.current = dependencies;
+
+		if ( focusOnMount === false ) {
 			return;
 		}
 
 		if (
-			focusOnMountRef.current !== 'firstElement' &&
-			focusOnMountRef.current !== 'firstInputElement'
+			! shouldRefocus &&
+			node.contains( node.ownerDocument?.activeElement ?? null )
+		) {
+			return;
+		}
+
+		if (
+			focusOnMount !== 'firstElement' &&
+			focusOnMount !== 'firstInputElement'
 		) {
 			setFocus( node );
 			return;
@@ -89,7 +119,7 @@ export function useFocusOnMount(
 		return () => {
 			clearTimeout( timerId );
 		};
-	}, [] );
+	}, dependencies );
 }
 
 export namespace useFocusOnMount {

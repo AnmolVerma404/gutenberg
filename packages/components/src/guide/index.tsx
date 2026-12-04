@@ -1,8 +1,8 @@
 import clsx from 'clsx';
-import { useState, useEffect, Children, useRef } from '@wordpress/element';
+import { useState, useEffect, Children } from '@wordpress/element';
 import deprecated from '@wordpress/deprecated';
 import { __ } from '@wordpress/i18n';
-import Modal from '../modal';
+import { InternalModal as Modal } from '../modal';
 import Button from '../button';
 import PageControl from './page-control';
 import type { GuideProps } from './types';
@@ -49,16 +49,7 @@ function Guide( {
 	onFinish,
 	pages = [],
 }: GuideProps ) {
-	const ref = useRef< HTMLDivElement >( null );
 	const [ currentPage, setCurrentPage ] = useState( 0 );
-
-	useEffect( () => {
-		// Place focus at the top of the guide on mount and when the page changes.
-		const frame = ref.current?.querySelector( '.components-guide' );
-		if ( frame instanceof HTMLElement ) {
-			frame.focus();
-		}
-	}, [ currentPage ] );
 
 	useEffect( () => {
 		if ( Children.count( children ) ) {
@@ -112,7 +103,7 @@ function Guide( {
 					event.preventDefault();
 				}
 			} }
-			ref={ ref }
+			focusOnMountDependencies={ [ currentPage ] }
 		>
 			<div className="components-guide__container">
 				<div className="components-guide__page">
